@@ -123,18 +123,22 @@
   }
 
   function spawnComet() {
-    if (comets.length >= 2) return;
-    const fromTop = Math.random() > 0.4;
-    const x = fromTop ? Math.random() * width * 0.85 : -80;
-    const y = fromTop ? -40 : Math.random() * height * 0.55;
+    if (comets.length >= 3) return;
+    const fromRight = Math.random() > 0.55;
+    const fromTop = Math.random() > 0.3;
+    const x = fromTop ? Math.random() * width : fromRight ? width + 60 : -60;
+    const y = fromTop ? -30 : Math.random() * height * 0.45;
+    const speed = 9 + Math.random() * 6;
+    const angle = fromRight ? Math.PI - (0.35 + Math.random() * 0.25) : 0.35 + Math.random() * 0.25;
     comets.push({
       x,
       y,
-      vx: 3.4 + Math.random() * 2.2,
-      vy: 1.4 + Math.random() * 1.2,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
       life: 0,
-      maxLife: 110 + Math.random() * 60,
-      len: 120 + Math.random() * 75,
+      maxLife: 58 + Math.random() * 34,
+      len: 140 + Math.random() * 95,
+      size: 1.6 + Math.random() * 1.1,
     });
   }
 
@@ -158,8 +162,9 @@
   });
 
   resize();
-  setInterval(spawnComet, 4600);
-  setTimeout(spawnComet, 1600);
+  setInterval(spawnComet, 2200);
+  setTimeout(spawnComet, 450);
+  setTimeout(spawnComet, 1250);
 
   let t = 0;
 
@@ -209,24 +214,40 @@
       c.life += 1;
 
       const progress = c.life / c.maxLife;
-      const alpha = Math.sin(progress * Math.PI) * 0.34;
+      const alpha = Math.sin(progress * Math.PI) * 0.85;
       const norm = Math.hypot(c.vx, c.vy) || 1;
       const tailX = c.x - (c.vx / norm) * c.len;
       const tailY = c.y - (c.vy / norm) * c.len;
 
       const grad = ctx.createLinearGradient(tailX, tailY, c.x, c.y);
-      grad.addColorStop(0, 'rgba(241, 228, 206, 0)');
+      grad.addColorStop(0, 'rgba(220, 193, 149, 0)');
+      grad.addColorStop(0.65, `rgba(220, 193, 149, ${(alpha * 0.45).toFixed(3)})`);
       grad.addColorStop(1, `rgba(241, 228, 206, ${alpha.toFixed(3)})`);
 
       ctx.beginPath();
       ctx.moveTo(tailX, tailY);
       ctx.lineTo(c.x, c.y);
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.15;
+      ctx.lineWidth = c.size;
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      if (c.life >= c.maxLife || c.x > width + 180 || c.y > height + 180) {
+      // Glowing shooting star head
+      const glow = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.size * 5.5);
+      glow.addColorStop(0, `rgba(255, 250, 240, ${alpha.toFixed(3)})`);
+      glow.addColorStop(0.35, `rgba(241, 228, 206, ${(alpha * 0.55).toFixed(3)})`);
+      glow.addColorStop(1, 'rgba(220, 193, 149, 0)');
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.size * 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.size * 0.9, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 252, 245, ${alpha.toFixed(3)})`;
+      ctx.fill();
+
+      if (c.life >= c.maxLife || c.x > width + 220 || c.x < -220 || c.y > height + 220) {
         comets.splice(i, 1);
       }
     }

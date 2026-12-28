@@ -39,6 +39,7 @@
   <div class="scroll-percent mono" id="scroll-percent" aria-hidden="true">00%</div>
   <nav class="side-compass" aria-label="Section progress">
     <a class="side-dot active" href="#hero" data-target="hero" title="Intro"></a>
+    <a class="side-dot" href="#signal-vfx" data-target="signal-vfx" title="Signal Radar"></a>
     <a class="side-dot" href="#journey" data-target="journey" title="Journey"></a>
     <a class="side-dot" href="#workspace" data-target="workspace" title="Workspace"></a>
     <a class="side-dot" href="#use-cases" data-target="use-cases" title="Use Cases"></a>
@@ -143,7 +144,7 @@
           </h1>
 
           <p class="hero-lead reveal-up delay-2">
-            Engineered for real-world unstable networks. Upload up to <strong>500&nbsp;MB</strong> using resilient chunked transfers, SHA-256 verification, automatic resume recovery, and revocable expiring access codes.
+            Upload up to <strong>500&nbsp;MB</strong> with resumable chunks, SHA-256 verification, and revocable expiring codes.
           </p>
 
           <div class="hero-cta reveal-up delay-3">
@@ -205,9 +206,164 @@
         </div>
       </div>
 
-      <a href="#marquee" class="scroll-cue" aria-label="Scroll down">
+      <a href="#signal-vfx" class="scroll-cue" aria-label="Scroll down to launch signal">
         <span></span>
       </a>
+    </section>
+
+    <!-- Scroll-Scrubbed Space Radar Signal Transmission VFX -->
+    <section class="radar-section" id="signal-vfx" aria-label="Step-by-step space radar signal transmission animation">
+      <div class="radar-sticky" id="radar-sticky">
+        <div class="radar-stars" id="radar-stars" aria-hidden="true"></div>
+        <div class="radar-horizon" aria-hidden="true"></div>
+
+        <div class="radar-header">
+          <span class="eyebrow">SCROLL TO TRANSMIT</span>
+          <h2 id="radar-title">Locking origin radar…</h2>
+          <p id="radar-desc">Scroll down to launch the encrypted signal across orbit.</p>
+        </div>
+
+        <div class="radar-stage">
+          <svg class="radar-svg" id="radar-svg" viewBox="0 0 1200 460" fill="none" role="img" aria-label="Radar signal traveling from sender through orbital relay to receiver">
+            <defs>
+              <linearGradient id="arcGrad" x1="150" y1="360" x2="1050" y2="360" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f1e4ce" />
+                <stop offset="48%" stop-color="#dcc195" />
+                <stop offset="78%" stop-color="#d48c74" />
+                <stop offset="100%" stop-color="#86bfa2" />
+              </linearGradient>
+              <radialGradient id="senderSweepGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(220,193,149,0.28)" />
+                <stop offset="100%" stop-color="rgba(220,193,149,0)" />
+              </radialGradient>
+              <radialGradient id="recvSweepGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(134,191,162,0.3)" />
+                <stop offset="100%" stop-color="rgba(134,191,162,0)" />
+              </radialGradient>
+              <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Background Curved Planet Horizon Arcs -->
+            <ellipse cx="600" cy="760" rx="760" ry="380" stroke="rgba(241,228,206,0.08)" stroke-width="1" />
+            <ellipse cx="600" cy="770" rx="640" ry="340" stroke="rgba(220,193,149,0.05)" stroke-width="1" stroke-dasharray="3 9" />
+
+            <!-- Faint Orbital Grid Guide Path -->
+            <path id="signal-guide" d="M 165 340 C 310 60, 890 60, 1035 340" stroke="rgba(241,228,206,0.12)" stroke-width="1.2" stroke-dasharray="4 10" />
+
+            <!-- Scroll-Scrubbed Active Transmission Arc -->
+            <path id="signal-arc" d="M 165 340 C 310 60, 890 60, 1035 340" stroke="url(#arcGrad)" stroke-width="2.4" stroke-linecap="round" filter="url(#softGlow)" />
+
+            <!-- Secondary Parallel Telemetry Arc -->
+            <path id="signal-arc-echo" d="M 165 340 C 330 98, 870 98, 1035 340" stroke="rgba(220,193,149,0.28)" stroke-width="0.9" stroke-dasharray="2 8" />
+
+            <!-- LEFT: SENDER RADAR STATION -->
+            <g transform="translate(165, 340)" class="radar-node" id="sender-node">
+              <circle r="112" stroke="rgba(241,228,206,0.08)" stroke-width="0.8" />
+              <circle r="80" stroke="rgba(220,193,149,0.15)" stroke-width="0.9" stroke-dasharray="3 6" />
+              <circle r="48" stroke="rgba(220,193,149,0.24)" stroke-width="1" />
+              <line x1="-112" y1="0" x2="112" y2="0" stroke="rgba(241,228,206,0.08)" stroke-width="0.7" />
+              <line x1="0" y1="-112" x2="0" y2="112" stroke="rgba(241,228,206,0.08)" stroke-width="0.7" />
+
+              <!-- Rotating Radar Sweep Wedge -->
+              <g id="sender-sweep">
+                <path d="M 0 0 L 0 -106 A 106 106 0 0 1 68 -81 Z" fill="url(#senderSweepGrad)" />
+                <line x1="0" y1="0" x2="0" y2="-106" stroke="rgba(241,228,206,0.55)" stroke-width="1.2" />
+              </g>
+
+              <!-- Expanding Ping Rings -->
+              <circle id="sender-ring-1" r="16" stroke="rgba(241,228,206,0.65)" stroke-width="1.2" opacity="0" />
+              <circle id="sender-ring-2" r="16" stroke="rgba(220,193,149,0.55)" stroke-width="1" opacity="0" />
+
+              <!-- Core Dish Icon -->
+              <circle r="18" fill="rgba(20,16,18,0.94)" stroke="#dcc195" stroke-width="1.5" />
+              <circle r="5" fill="#f1e4ce" />
+
+              <text y="66" text-anchor="middle" class="svg-label">SENDER NODE</text>
+              <text y="84" text-anchor="middle" class="svg-sub">DEVICE A &middot; UPLOADING</text>
+            </g>
+
+            <!-- CENTER: ORBITAL RELAY SATELLITE -->
+            <g transform="translate(600, 130)" id="relay-node">
+              <circle id="relay-halo" r="56" stroke="rgba(220,193,149,0.16)" stroke-width="0.9" stroke-dasharray="3 6" />
+              <circle id="relay-ping-1" r="22" stroke="rgba(220,193,149,0.75)" stroke-width="1.2" opacity="0" />
+              <circle id="relay-ping-2" r="22" stroke="rgba(212,140,116,0.55)" stroke-width="1" opacity="0" />
+              <g id="relay-satellite">
+                <rect x="-26" y="-5" width="16" height="10" rx="2" fill="rgba(220,193,149,0.18)" stroke="#dcc195" stroke-width="1" />
+                <rect x="10" y="-5" width="16" height="10" rx="2" fill="rgba(220,193,149,0.18)" stroke="#dcc193" stroke-width="1" />
+                <circle r="9" fill="#171314" stroke="#f1e4ce" stroke-width="1.4" />
+                <circle r="3" fill="#dcc195" />
+              </g>
+              <text y="-38" text-anchor="middle" class="svg-label-sm">ORBITAL RELAY</text>
+              <text id="relay-status-text" y="42" text-anchor="middle" class="svg-sub">STANDBY</text>
+            </g>
+
+            <!-- RIGHT: RECEIVER RADAR STATION -->
+            <g transform="translate(1035, 340)" class="radar-node" id="recv-node">
+              <circle r="112" stroke="rgba(241,228,206,0.08)" stroke-width="0.8" />
+              <circle r="80" stroke="rgba(134,191,162,0.14)" stroke-width="0.9" stroke-dasharray="3 6" />
+              <circle r="48" stroke="rgba(134,191,162,0.22)" stroke-width="1" />
+              <line x1="-112" y1="0" x2="112" y2="0" stroke="rgba(241,228,206,0.08)" stroke-width="0.7" />
+              <line x1="0" y1="-112" x2="0" y2="112" stroke="rgba(241,228,206,0.08)" stroke-width="0.7" />
+
+              <g id="recv-sweep">
+                <path d="M 0 0 L 0 -106 A 106 106 0 0 1 68 -81 Z" fill="url(#recvSweepGrad)" />
+                <line x1="0" y1="0" x2="0" y2="-106" stroke="rgba(134,191,162,0.55)" stroke-width="1.2" />
+              </g>
+
+              <circle id="recv-ring-1" r="16" stroke="rgba(134,191,162,0.85)" stroke-width="1.4" opacity="0" />
+              <circle id="recv-ring-2" r="16" stroke="rgba(241,228,206,0.6)" stroke-width="1" opacity="0" />
+
+              <circle id="recv-core-outer" r="18" fill="rgba(20,16,18,0.94)" stroke="rgba(134,191,162,0.55)" stroke-width="1.5" />
+              <circle id="recv-core-dot" r="5" fill="#86bfa2" opacity="0.4" />
+
+              <text y="66" text-anchor="middle" class="svg-label">RECEIVER NODE</text>
+              <text id="recv-sub-text" y="84" text-anchor="middle" class="svg-sub">AWAITING SIGNAL</text>
+            </g>
+
+            <!-- Traveling Signal Packets (Positioned along Bezier by radar.js) -->
+            <g id="signal-packets">
+              <circle id="pkt-tail-3" r="2.6" fill="#c78b97" opacity="0" />
+              <circle id="pkt-tail-2" r="3.4" fill="#d48c74" opacity="0" />
+              <circle id="pkt-tail-1" r="4.4" fill="#dcc195" opacity="0" />
+              <g id="pkt-head" opacity="0">
+                <circle r="15" fill="rgba(241,228,206,0.12)" stroke="rgba(241,228,206,0.45)" stroke-width="1" />
+                <circle r="6" fill="#f1e4ce" filter="url(#softGlow)" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- Arrival Verification Pill -->
+          <div class="radar-arrival" id="radar-arrival">
+            <span class="arr-dot"></span>
+            <span class="mono">CODE <strong>R8KM-4V9X</strong></span>
+            <span class="arr-sep">&middot;</span>
+            <span class="mono arr-ok">SHA-256 VERIFIED</span>
+          </div>
+        </div>
+
+        <!-- Bottom Step-by-Step Telemetry Rail -->
+        <div class="radar-rail">
+          <div class="radar-steps" id="radar-steps">
+            <div class="r-step active" data-rstep="0"><span class="mono">01</span>Lock</div>
+            <div class="r-step" data-rstep="1"><span class="mono">02</span>Launch</div>
+            <div class="r-step" data-rstep="2"><span class="mono">03</span>Relay</div>
+            <div class="r-step" data-rstep="3"><span class="mono">04</span>Receive</div>
+            <div class="r-step" data-rstep="4"><span class="mono">05</span>Delivered</div>
+          </div>
+          <div class="radar-bar"><div class="radar-bar-fill" id="radar-bar-fill"></div></div>
+          <div class="radar-meta mono">
+            <span id="radar-coords">AZ 042.8&deg; &middot; EL +14.2&deg;</span>
+            <span id="radar-pct">SIGNAL 00%</span>
+            <span id="radar-state">LOCKED</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Scroll-Velocity Kinetic Marquee Ribbon -->
@@ -236,7 +392,7 @@
         <div class="section-head reveal-up">
           <span class="eyebrow">SCROLL TO EXPLORE</span>
           <h2>The anatomy of an <span class="serif-em">unbreakable</span> transfer.</h2>
-          <p>Inspired by Amazon S3 Multipart Upload, every file follows a four-stage resilient pipeline engineered to never lose progress.</p>
+          <p>A four-stage S3-style multipart pipeline built to never lose progress.</p>
         </div>
 
         <div class="journey-layout">
@@ -249,28 +405,28 @@
             <article class="journey-step is-active" data-chapter="0">
               <span class="j-num mono">CHAPTER 01</span>
               <h3>Slice, Stream &amp; Fingerprint</h3>
-              <p>Large files up to 500&nbsp;MB are cleanly sliced into 1–8&nbsp;MB chunks inside your browser. Each slice receives a Web Crypto SHA-256 digest before leaving your device so corruption is mathematically impossible.</p>
+              <p>Files up to 500&nbsp;MB are sliced into 1–8&nbsp;MB chunks and hashed with SHA-256 in your browser.</p>
               <div class="j-pill mono">PUT /api/uploads/:id/chunks/:n</div>
             </article>
 
             <article class="journey-step" data-chapter="1">
               <span class="j-num mono">CHAPTER 02</span>
               <h3>Survive Drops With Zero Rework</h3>
-              <p>Flaky Wi-Fi, tunnel drops, or a sudden page reload? Every verified part stays safely written via atomic temp-file rename. On reconnect, only missing chunks transfer — completed work returns <code>skipped: true</code>.</p>
+              <p>Verified parts stay saved on disk. Reconnect and resume only the missing chunks.</p>
               <div class="j-pill mono">auto-retry &middot; exponential backoff</div>
             </article>
 
             <article class="journey-step" data-chapter="2">
               <span class="j-num mono">CHAPTER 03</span>
               <h3>Atomic Assembly &amp; Code Minting</h3>
-              <p>Once every part lands, NoirSend locks concurrent requests, re-hashes each chunk sequentially, calls <code>fsync</code>, commits inside a SQLite WAL transaction, and issues one collision-free temporary sharing code.</p>
+              <p>Parts are re-hashed, committed atomically in SQLite, and paired with one unique sharing code.</p>
               <div class="j-pill mono">POST /api/uploads/:id/complete</div>
             </article>
 
             <article class="journey-step" data-chapter="3">
               <span class="j-num mono">CHAPTER 04</span>
               <h3>Resumable Stream &amp; Instant Revoke</h3>
-              <p>Recipients enter the code — no signup required — and stream files over HTTP <code>206 Range</code> downloads. At any moment, you can regenerate the code, extend expiry, or slam the door shut with instant revocation.</p>
+              <p>Recipients download via HTTP <code>206 Range</code> with no signup. Rotate or revoke access anytime.</p>
               <div class="j-pill mono">GET /api/share/:code/download</div>
             </article>
           </div>
@@ -659,7 +815,7 @@
         <div class="section-head reveal-up">
           <span class="eyebrow">BUILT FOR EVERY WORKFLOW</span>
           <h2>One code replaces cables, clouds &amp; <span class="serif-em">clutter.</span></h2>
-          <p>Glide files effortlessly across phones, laptops, studio rigs, and client inboxes without compression or login friction.</p>
+          <p>Move files across phones, laptops, and clients without compression or login friction.</p>
         </div>
       </div>
 
@@ -668,22 +824,22 @@
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">01 / STUDIO</span>
             <h3>4K Raw Footage &amp; Exports</h3>
-            <p>Send uncompressed cinema clips up to 500 MB directly to your laptop without messaging-app compression.</p>
+            <p>Send uncompressed clips up to 500 MB without messaging-app compression.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">02 / CROSS-DEVICE</span>
             <h3>Phone &harr; Desktop Beam</h3>
-            <p>Upload from your phone on cellular, type an 8-character code on your PC, and keep working immediately.</p>
+            <p>Upload on mobile, enter the 8-character code on PC, and download.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">03 / CLIENTS</span>
             <h3>Burn-After-Read Deliverables</h3>
-            <p>Issue a 1-download code with a 1-hour expiry for contracts, builds, and private design handoffs.</p>
+            <p>Create 1-download, 1-hour expiring codes for private handoffs.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">04 / TRAVEL</span>
             <h3>Train &amp; Airport Wi-Fi Safe</h3>
-            <p>Drop off signal mid-transfer, reconnect minutes later, and finish only the remaining missing chunks.</p>
+            <p>Drop off signal mid-upload and resume only the remaining chunks later.</p>
           </div>
         </div>
 
@@ -691,22 +847,22 @@
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">05 / ENGINEERING</span>
             <h3>Binary Builds &amp; Archives</h3>
-            <p>Verify every transmitted artifact byte-for-byte with displayed SHA-256 integrity hashes.</p>
+            <p>Verify every artifact byte-for-byte with SHA-256 hashes.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">06 / SECURITY</span>
             <h3>Instant Access Kill-Switch</h3>
-            <p>Shared the wrong code? Rotate to a fresh key or revoke access instantaneously with zero delay.</p>
+            <p>Rotate to a new key or revoke access instantaneously.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">07 / TEAMS</span>
             <h3>Simultaneous Multi-User</h3>
-            <p>Built with WAL-mode transactions and atomic locks so parallel senders and downloaders never collide.</p>
+            <p>SQLite WAL transactions and atomic locks keep parallel transfers safe.</p>
           </div>
           <div class="uc-card glass-panel spotlight-card">
             <span class="uc-tag mono">08 / AUDIT</span>
             <h3>Full Transfer Provenance</h3>
-            <p>Every upload, resume, download, rotation, and revocation lands inside your chronological timeline.</p>
+            <p>Every upload, resume, download, and revocation is logged in your timeline.</p>
           </div>
         </div>
       </div>
@@ -718,7 +874,7 @@
         <div class="section-head reveal-up">
           <span class="eyebrow">RELIABILITY &amp; SECURITY</span>
           <h2>Zero compromises under <span class="serif-em">pressure.</span></h2>
-          <p>Every edge case — concurrent completions, duplicate retries, unauthorized requests, and partial writes — is handled deterministically.</p>
+          <p>Deterministic handling for retries, concurrent completions, and partial writes.</p>
         </div>
 
         <div class="bento-grid">
@@ -727,7 +883,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <h3>Atomic Writes &amp; End-to-End Integrity</h3>
-            <p>Chunks stream directly to unique <code>.tmp</code> files, verify byte count and SHA-256 on the fly, then atomically rename into place. Final assembly re-hashes every stored part, calls <code>fsync</code>, and commits inside a SQLite WAL transaction.</p>
+            <p>Chunks write to <code>.tmp</code> files, verify SHA-256 on the fly, and atomically rename before final <code>fsync</code> assembly.</p>
           </div>
 
           <div class="bento-card glass-panel spotlight-card reveal-right">
@@ -735,7 +891,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h3>Hardened Auth &amp; Access</h3>
-            <p>Salted <code>scrypt</code> hashing, SHA-256 hashed HttpOnly sessions, CSRF protection, rate limits, and strict owner checks on every mutation.</p>
+            <p>Salted <code>scrypt</code>, SHA-256 HttpOnly sessions, CSRF protection, and rate limits.</p>
           </div>
 
           <div class="bento-card glass-panel spotlight-card reveal-up delay-1">
@@ -743,7 +899,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
             <h3>Idempotent Race Locking</h3>
-            <p>Simultaneous <code>complete</code> requests coalesce onto a single assembly lock so files are never duplicated and always yield one unique code.</p>
+            <p>Concurrent <code>complete</code> calls share one assembly lock and return one code.</p>
           </div>
 
           <div class="bento-card glass-panel spotlight-card reveal-up delay-2">
@@ -751,7 +907,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             </div>
             <h3>Atomic Download Limits</h3>
-            <p>Concurrent downloads race safely inside <code>BEGIN IMMEDIATE</code> transactions while non-zero <code>Range</code> resumes avoid burning extra credits.</p>
+            <p><code>BEGIN IMMEDIATE</code> tracks download caps while <code>Range</code> resumes stay free.</p>
           </div>
 
           <div class="bento-card glass-panel spotlight-card reveal-up delay-3">
@@ -759,7 +915,7 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </div>
             <h3>Automatic Sweeper</h3>
-            <p>Background cleanup removes expired sessions and orphaned multipart part directories so abandoned uploads never leak disk space.</p>
+            <p>Background cleanup clears expired sessions and orphaned upload parts.</p>
           </div>
         </div>
 
@@ -791,7 +947,7 @@
         <div class="creator-card glass-panel spotlight-card reveal-scale">
           <span class="eyebrow">DESIGNED &amp; ENGINEERED BY</span>
           <h2 class="creator-name">Om Rane</h2>
-          <p>Crafted with zero external runtime dependencies — combining S3-inspired distributed transfer reliability with warm obsidian motion design.</p>
+          <p>Zero runtime dependencies — S3-style reliability meets obsidian motion design.</p>
           <div class="creator-actions">
             <button class="btn btn-primary btn-lg" id="creator-replay-btn" type="button">Replay Opening Animation</button>
             <a class="btn btn-glass btn-lg" href="#workspace">Launch Workspace &uarr;</a>
@@ -866,6 +1022,7 @@
   <script src="/js/bg.js" defer></script>
   <script src="/js/intro.js" defer></script>
   <script src="/js/scroll.js" defer></script>
+  <script src="/js/radar.js" defer></script>
   <script src="/js/uploader.js" defer></script>
   <script src="/js/app.js" defer></script>
 </body>
