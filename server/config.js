@@ -9,7 +9,7 @@ module.exports = {
   PORT: Number(process.env.PORT || 3000),
   HOST: process.env.HOST || '127.0.0.1',
   DATA_DIR,
-  DB_PATH: path.join(DATA_DIR, 'relaydrop.sqlite'),
+  DB_PATH: path.join(DATA_DIR, 'noirsend.sqlite'),
   UPLOAD_PARTS_DIR: path.join(DATA_DIR, 'uploads'),
   OBJECTS_DIR: path.join(DATA_DIR, 'objects'),
   PUBLIC_DIR: path.join(ROOT_DIR, 'public'),
@@ -31,7 +31,7 @@ module.exports = {
   SWEEP_INTERVAL_MS: Number(process.env.SWEEP_INTERVAL_MS || 10 * 60 * 1000), // 10 minutes
 
   // Cookies
-  SESSION_COOKIE: 'rd_session',
+  SESSION_COOKIE: 'ns_session',
   COOKIE_SECURE: process.env.COOKIE_SECURE === 'true',
 
   // Rate limits (requests per window)

@@ -19,8 +19,8 @@
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function syncSoundButton(needsGesture = false) {
-    if (!soundBtn || !window.RelayAudio) return;
-    const enabled = window.RelayAudio.isEnabled();
+    if (!soundBtn || !window.NoirAudio) return;
+    const enabled = window.NoirAudio.isEnabled();
     const onIco = soundBtn.querySelector('.snd-on-ico');
     const offIco = soundBtn.querySelector('.snd-off-ico');
 
@@ -94,19 +94,19 @@
     dismissed = true;
     clearTimeout(exitTimer);
     if (progressRaf) window.cancelAnimationFrame(progressRaf);
-    if (window.RelayAudio) window.RelayAudio.stopAll(260);
+    if (window.NoirAudio) window.NoirAudio.stopAll(260);
     overlay.classList.add('is-exit');
     document.body.classList.remove('intro-active');
-    window.dispatchEvent(new CustomEvent('relaydrop:intro-done'));
+    window.dispatchEvent(new CustomEvent('noirsend:intro-done'));
   }
 
   function triggerAudio() {
-    if (!window.RelayAudio) return;
-    if (!window.RelayAudio.isEnabled()) {
+    if (!window.NoirAudio) return;
+    if (!window.NoirAudio.isEnabled()) {
       syncSoundButton(false);
       return;
     }
-    window.RelayAudio.playIntroSound().then((played) => {
+    window.NoirAudio.playIntroSound().then((played) => {
       audioBlockedByBrowser = !played;
       syncSoundButton(audioBlockedByBrowser);
     });
@@ -147,16 +147,16 @@
   if (soundBtn) {
     soundBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!window.RelayAudio) return;
+      if (!window.NoirAudio) return;
       // If autoplay blocked sound, tapping unlocks & plays sound immediately instead of muting
-      if (audioBlockedByBrowser && window.RelayAudio.isEnabled()) {
+      if (audioBlockedByBrowser && window.NoirAudio.isEnabled()) {
         audioBlockedByBrowser = false;
-        window.RelayAudio.playIntroSound().then((played) => {
+        window.NoirAudio.playIntroSound().then((played) => {
           syncSoundButton(!played);
         });
         return;
       }
-      const nowEnabled = window.RelayAudio.toggle();
+      const nowEnabled = window.NoirAudio.toggle();
       syncSoundButton(false);
       if (nowEnabled && !dismissed) {
         triggerAudio();
@@ -181,7 +181,7 @@
     if (e.key === 'Escape' && !dismissed) dismissIntro();
   });
 
-  window.RelayIntro = { replay: playIntro, dismiss: dismissIntro };
+  window.NoirIntro = { replay: playIntro, dismiss: dismissIntro };
   syncSoundButton(false);
   playIntro();
 })();

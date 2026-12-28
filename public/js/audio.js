@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'relaydrop_sound_enabled';
+  const STORAGE_KEY = 'noirsend_sound_enabled';
 
   let audioCtx = null;
   let masterGain = null;
@@ -275,7 +275,7 @@
       // ignore
     }
     if (!soundEnabled) stopAll(140);
-    window.dispatchEvent(new CustomEvent('relaydrop:sound-change', { detail: { enabled: soundEnabled } }));
+    window.dispatchEvent(new CustomEvent('noirsend:sound-change', { detail: { enabled: soundEnabled } }));
     return soundEnabled;
   }
 
@@ -283,7 +283,7 @@
     return setEnabled(!soundEnabled);
   }
 
-  window.RelayAudio = {
+  window.NoirAudio = {
     playIntroSound,
     stopAll,
     isEnabled,

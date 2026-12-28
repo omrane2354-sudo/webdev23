@@ -274,7 +274,7 @@ function createApp(db, config) {
   function assertCsrfSafe(req) {
     const method = req.method;
     if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return;
-    if (req.headers['x-requested-with'] === 'RelayDrop') return;
+    if (req.headers['x-requested-with'] === 'NoirSend') return;
 
     // Fallback: verify Origin matches Host if Origin header is present
     const origin = req.headers.origin;
@@ -498,7 +498,7 @@ function createApp(db, config) {
     if (pathname === '/api/health' && method === 'GET') {
       return sendJson(res, 200, {
         ok: true,
-        service: 'RelayDrop',
+        service: 'NoirSend',
         maxFileSize: config.MAX_FILE_SIZE,
         defaultChunkSize: config.DEFAULT_CHUNK_SIZE,
         time: Date.now(),
@@ -1181,7 +1181,7 @@ function createApp(db, config) {
       const code = err.code || (status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
       const message = status >= 500 && !err.statusCode ? 'An unexpected server error occurred.' : err.message;
       if (status >= 500 && !err.statusCode) {
-        console.error('[RelayDrop Error]', err);
+        console.error('[NoirSend Error]', err);
       }
       sendJson(res, status, {
         error: {

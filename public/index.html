@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RelayDrop — Resumable File Sharing by Om Rane</title>
+  <title>NoirSend — Resumable File Sharing by Om Rane</title>
   <meta name="description" content="Temporary code-based file sharing with S3-style multipart chunking, SHA-256 integrity, resumable uploads up to 500 MB, and full access control. Built by Om Rane." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,7 +42,7 @@
       <div class="intro-beam" aria-hidden="true"></div>
       <p class="intro-sub">
         <span class="intro-dot"></span>
-        RELAYDROP &nbsp;&middot;&nbsp; RESUMABLE MULTIPART SHARING
+        NOIRSEND &nbsp;&middot;&nbsp; RESUMABLE MULTIPART SHARING
       </p>
     </div>
     <button class="intro-sound-btn" id="intro-sound-btn" type="button" aria-label="Toggle intro sound">
@@ -73,7 +73,7 @@
             </defs>
           </svg>
         </span>
-        <span class="brand-text">RelayDrop</span>
+        <span class="brand-text">NoirSend</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary">
@@ -244,7 +244,7 @@
             <article class="journey-step" data-chapter="2">
               <span class="j-num mono">CHAPTER 03</span>
               <h3>Atomic Assembly &amp; Code Minting</h3>
-              <p>Once every part lands, RelayDrop locks concurrent requests, re-hashes each chunk sequentially, calls <code>fsync</code>, commits inside a SQLite WAL transaction, and issues one collision-free temporary sharing code.</p>
+              <p>Once every part lands, NoirSend locks concurrent requests, re-hashes each chunk sequentially, calls <code>fsync</code>, commits inside a SQLite WAL transaction, and issues one collision-free temporary sharing code.</p>
               <div class="j-pill mono">POST /api/uploads/:id/complete</div>
             </article>
 
@@ -786,7 +786,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <strong>RelayDrop</strong>
+        <strong>NoirSend</strong>
         <span>&middot;</span>
         <span>Designed &amp; Engineered by <strong class="footer-name">Om Rane</strong></span>
       </div>

@@ -30,7 +30,7 @@
       credentials: 'same-origin',
       ...options,
       headers: {
-        'X-Requested-With': 'RelayDrop',
+        'X-Requested-With': 'NoirSend',
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         ...(options.headers || {}),
       },
@@ -234,7 +234,7 @@
             credentials: 'same-origin',
             signal: ctrl.signal,
             headers: {
-              'X-Requested-With': 'RelayDrop',
+              'X-Requested-With': 'NoirSend',
               'Content-Type': 'application/octet-stream',
               ...(sha256 ? { 'X-Chunk-SHA256': sha256 } : {}),
             },
@@ -343,7 +343,7 @@
     }
   }
 
-  window.RelayUploader = {
+  window.NoirUploader = {
     MultipartUploader,
     buildFingerprint,
     apiJson,

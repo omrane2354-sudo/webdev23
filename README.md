@@ -1,10 +1,10 @@
-# RelayDrop
+# NoirSend
 
 > **Designed & Engineered by Om Rane**
 
 A resilient, zero-dependency full-stack web application for temporary, code-based file sharing across devices — inspired by the **Amazon S3 Multipart Upload** architecture.
 
-RelayDrop lets authenticated senders upload files up to **500 MB** over unstable connections using chunked, SHA-256 verified, resumable transfers, generate unique expiring sharing codes, manage/revoke access at any time, and track every event in an audit history timeline. Recipients need **no account** to retrieve files and benefit from **HTTP `206 Range`** resumable downloads.
+NoirSend lets authenticated senders upload files up to **500 MB** over unstable connections using chunked, SHA-256 verified, resumable transfers, generate unique expiring sharing codes, manage/revoke access at any time, and track every event in an audit history timeline. Recipients need **no account** to retrieve files and benefit from **HTTP `206 Range`** resumable downloads.
 
 ---
 
@@ -35,7 +35,7 @@ RelayDrop lets authenticated senders upload files up to **500 MB** over unstable
 ### Run Locally
 ```bash
 git clone <your-repo-url>
-cd relaydrop
+cd noirsend
 npm start
 ```
 Open `http://127.0.0.1:3000` in your browser.
@@ -66,7 +66,7 @@ npm test
 ## Architecture Overview
 
 ```text
-relaydrop/
+noirsend/
 ├── server/
 │   ├── index.js      # Entry point, graceful shutdown, expired upload sweeper
 │   ├── config.js     # Limits, timeouts, storage paths, rate-limit rules
@@ -92,7 +92,7 @@ relaydrop/
 
 ## API Reference
 
-All mutating API routes (`POST`, `PUT`, `DELETE`) require `X-Requested-With: RelayDrop` (or matching same-origin `Origin` header) for CSRF protection.
+All mutating API routes (`POST`, `PUT`, `DELETE`) require `X-Requested-With: NoirSend` (or matching same-origin `Origin` header) for CSRF protection.
 
 ### Authentication
 | Method | Endpoint | Description |

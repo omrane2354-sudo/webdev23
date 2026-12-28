@@ -35,7 +35,7 @@ function makeConfig(tmpDir) {
     MIN_SHARE_TTL_SECONDS: 1,
     MAX_SHARE_TTL_SECONDS: 30 * 86400,
     SWEEP_INTERVAL_MS: 600_000,
-    SESSION_COOKIE: 'rd_session',
+    SESSION_COOKIE: 'ns_session',
     COOKIE_SECURE: false,
     RATE_LIMITS: {
       auth: { windowMs: 60_000, max: 1000 },
@@ -62,7 +62,7 @@ class Client {
 
   async req(urlPath, options = {}) {
     const headers = {
-      'X-Requested-With': 'RelayDrop',
+      'X-Requested-With': 'NoirSend',
       ...(options.headers || {}),
     };
     if (this.cookie) headers.Cookie = this.cookie;
@@ -90,7 +90,7 @@ class Client {
 }
 
 async function createTestServer() {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'relaydrop-test-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'noirsend-test-'));
   const config = makeConfig(tmpDir);
   const db = openDatabase(config.DB_PATH);
   const app = createApp(db, config);
@@ -110,7 +110,7 @@ async function createTestServer() {
   };
 }
 
-test('RelayDrop full integration & concurrency suite', async (t) => {
+test('NoirSend full integration & concurrency suite', async (t) => {
   const env = await createTestServer();
   t.after(() => env.cleanup());
 

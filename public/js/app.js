@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { MultipartUploader, buildFingerprint, apiJson } = window.RelayUploader;
+  const { MultipartUploader, buildFingerprint, apiJson } = window.NoirUploader;
   const MAX_FILE_BYTES = 500 * 1024 * 1024;
   const TAB_ORDER = ['send', 'receive', 'files', 'history'];
 
@@ -176,7 +176,7 @@
   $('btn-manage-uploaded').addEventListener('click', () => switchTab('files'));
 
   // Replay intro buttons
-  const replay = () => window.RelayIntro && window.RelayIntro.replay();
+  const replay = () => window.NoirIntro && window.NoirIntro.replay();
   $('btn-replay-intro').addEventListener('click', replay);
   $('footer-replay-intro').addEventListener('click', replay);
   const creatorReplayBtn = $('creator-replay-btn');

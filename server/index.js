@@ -15,13 +15,13 @@ const sweepTimer = setInterval(() => {
 if (sweepTimer.unref) sweepTimer.unref();
 
 app.server.listen(config.PORT, config.HOST, () => {
-  console.log(`\n  RelayDrop server running at http://${config.HOST}:${config.PORT}`);
+  console.log(`\n  NoirSend server running at http://${config.HOST}:${config.PORT}`);
   console.log(`  Max upload size: ${Math.round(config.MAX_FILE_SIZE / (1024 * 1024))} MB`);
   console.log(`  Data directory:  ${config.DATA_DIR}\n`);
 });
 
 async function shutdown(signal) {
-  console.log(`\n[${signal}] Shutting down RelayDrop gracefully...`);
+  console.log(`\n[${signal}] Shutting down NoirSend gracefully...`);
   clearInterval(sweepTimer);
   await app.close();
   db.close();

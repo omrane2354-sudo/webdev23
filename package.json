@@ -1,5 +1,5 @@
 {
-  "name": "relaydrop",
+  "name": "noirsend",
   "version": "1.0.0",
   "description": "Resumable multipart file sharing web app with temporary sharing codes, inspired by Amazon S3 Multipart Upload. Built by Om Rane.",
   "main": "server/index.js",

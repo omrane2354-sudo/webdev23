@@ -24,7 +24,7 @@
       else observer.observe(el);
     });
   }
-  window.addEventListener('relaydrop:intro-done', startReveals, { once: true });
+  window.addEventListener('noirsend:intro-done', startReveals, { once: true });
   setTimeout(startReveals, 3200);
 
   // ================= 2. METRIC COUNT-UP =================
