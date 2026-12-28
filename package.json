@@ -1,0 +1,16 @@
+{
+  "name": "relaydrop",
+  "version": "1.0.0",
+  "description": "Resumable multipart file sharing web app with temporary sharing codes, inspired by Amazon S3 Multipart Upload. Built by Om Rane.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "author": "Om Rane",
+  "license": "MIT"
+}

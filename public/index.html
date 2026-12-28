@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RelayDrop — Resumable File Sharing by Om Rane</title>
+  <meta name="description" content="Temporary code-based file sharing with S3-style multipart chunking, SHA-256 integrity, resumable uploads up to 500 MB, and full access control. Built by Om Rane." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="intro-active">
+  <!-- Ambient Layered Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="aurora aurora-1" data-parallax="0.08"></div>
+    <div class="aurora aurora-2" data-parallax="-0.06"></div>
+    <div class="aurora aurora-3" data-parallax="0.11"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <!-- Scroll Progress Hairline -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Opening Kinetic Font Intro: Om Rane -->
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Welcome animation for Om Rane">
+    <div class="intro-glow"></div>
+    <div class="intro-particles" id="intro-particles" aria-hidden="true"></div>
+    <div class="intro-center">
+      <p class="intro-eyebrow">DESIGNED &amp; ENGINEERED BY</p>
+      <h1 class="intro-name" id="intro-name" aria-label="Om Rane">
+        <span class="name-word" data-word="OM">OM</span>
+        <span class="name-space"></span>
+        <span class="name-word name-word-accent" data-word="RANE">RANE</span>
+      </h1>
+      <div class="intro-beam" aria-hidden="true"></div>
+      <p class="intro-sub">
+        <span class="intro-dot"></span>
+        RELAYDROP &nbsp;&middot;&nbsp; RESUMABLE MULTIPART SHARING
+      </p>
+    </div>
+    <button class="intro-skip" id="intro-skip" type="button">
+      Skip <kbd>Esc</kbd>
+    </button>
+    <div class="intro-bar" aria-hidden="true"><div class="intro-bar-fill" id="intro-bar-fill"></div></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#rdg)" stroke-width="2" />
+            <path d="M9.5 14.5L14 10L18.5 14.5M14 10.5V19" stroke="url(#rdg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="rdg" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38bdf8" />
+                <stop offset="0.55" stop-color="#a78bfa" />
+                <stop offset="1" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">RelayDrop</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workspace">Workspace</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#architecture">Architecture</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-replay-intro" type="button" title="Replay Om Rane intro animation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Intro</span>
+        </button>
+
+        <div id="nav-auth-out" class="nav-auth-group">
+          <button class="btn btn-ghost btn-sm" id="btn-open-login" type="button">Sign In</button>
+          <button class="btn btn-primary btn-sm" id="btn-open-register" type="button">Create Account</button>
+        </div>
+
+        <div id="nav-auth-in" class="nav-auth-group hidden">
+          <div class="user-pill">
+            <span class="user-avatar" id="nav-user-avatar">O</span>
+            <span class="user-name" id="nav-user-name">User</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="signature-pill reveal-up">
+            <span class="pulse-dot"></span>
+            <span>Crafted by</span>
+            <strong>Om Rane</strong>
+            <span class="sig-sep">&bull;</span>
+            <span class="mono-subtle">S3-Style Multipart Engine</span>
+          </div>
+
+          <h1 class="hero-title reveal-up delay-1">
+            Share massive files with a
+            <span class="gradient-serif">temporary code.</span>
+          </h1>
+
+          <p class="hero-lead reveal-up delay-2">
+            Built for real-world unstable networks. Upload up to <strong>500&nbsp;MB</strong> using resilient chunked transfers, SHA-256 verification, automatic resume recovery, and revocable expiring access codes.
+          </p>
+
+          <div class="hero-cta reveal-up delay-3">
+            <button class="btn btn-primary btn-lg" id="hero-send-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Send a File</span>
+            </button>
+            <button class="btn btn-glass btn-lg" id="hero-receive-btn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Retrieve by Code</span>
+            </button>
+          </div>
+
+          <div class="hero-badges reveal-up delay-4">
+            <span><i class="badge-ico"></i> 500 MB Max</span>
+            <span><i class="badge-ico"></i> SHA-256 Verified</span>
+            <span><i class="badge-ico"></i> HTTP 206 Resume</span>
+            <span><i class="badge-ico"></i> Zero-Trust Revocation</span>
+          </div>
+        </div>
+
+        <!-- Floating Visual Transfer Card -->
+        <div class="hero-visual reveal-scale delay-2" data-parallax="0.04">
+          <div class="preview-card glass-panel">
+            <div class="preview-header">
+              <div class="window-dots"><span></span><span></span><span></span></div>
+              <span class="preview-tag mono">multipart/verified</span>
+            </div>
+            <div class="preview-file-row">
+              <div class="preview-file-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="preview-file-meta">
+                <strong>release-build-v4.tar.gz</strong>
+                <span>482.4 MB &middot; 121 chunks &middot; 4 MB each</span>
+              </div>
+              <span class="status-chip chip-active">Live</span>
+            </div>
+            <div class="preview-matrix" id="hero-preview-matrix" aria-hidden="true"></div>
+            <div class="preview-code-box">
+              <div>
+                <span class="tiny-label">TEMPORARY SHARE CODE</span>
+                <div class="preview-code mono">R8KM-4V9X</div>
+              </div>
+              <div class="preview-expiry">
+                <span class="tiny-label">INTEGRITY</span>
+                <span class="mono-green">SHA-256 OK</span>
+              </div>
+            </div>
+          </div>
+          <div class="float-badge float-badge-top glass-panel">
+            <span class="fb-dot green"></span>
+            <span>Chunk #47 resumed &middot; 0 rework</span>
+          </div>
+          <div class="float-badge float-badge-bot glass-panel">
+            <span class="fb-dot purple"></span>
+            <span>Auto-expires in 23h 59m</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#workspace" class="scroll-cue" aria-label="Scroll to workspace">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <section class="workspace-section" id="workspace">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <span class="eyebrow">INTERACTIVE WORKSPACE</span>
+          <h2>One console to transfer, retrieve &amp; revoke.</h2>
+          <p>Switch seamlessly between multipart upload, instant code retrieval, sender access management, and transfer history.</p>
+        </div>
+
+        <div class="workspace-shell glass-panel reveal-up delay-1">
+          <!-- Tab Bar -->
+          <div class="tab-bar" role="tablist" aria-label="Workspace views">
+            <div class="tab-indicator" id="tab-indicator"></div>
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="send" id="tab-send">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Send</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="receive" id="tab-receive">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Receive</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="files" id="tab-files">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>My Files</span>
+              <span class="tab-count hidden" id="tab-files-count">0</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" id="tab-history">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>History</span>
+            </button>
+          </div>
+
+          <!-- Connectivity Banner -->
+          <div class="net-banner hidden" id="net-banner" role="status">
+            <span class="pulse-dot amber"></span>
+            <span id="net-banner-text">Connection lost. Active uploads are paused safely and will resume automatically when online.</span>
+          </div>
+
+          <!-- TAB 1: SEND -->
+          <div class="tab-panel active" id="panel-send" role="tabpanel">
+            <!-- Auth Gate -->
+            <div class="auth-gate" id="send-auth-gate">
+              <div class="auth-gate-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <h3>Sign in to send &amp; manage files</h3>
+              <p>Senders require an account so every upload, temporary code, and revocation stays strictly protected. Recipients never need an account to download.</p>
+              <div class="auth-gate-actions">
+                <button class="btn btn-primary" id="gate-login-btn" type="button">Sign In</button>
+                <button class="btn btn-glass" id="gate-register-btn" type="button">Create Free Account</button>
+              </div>
+            </div>
+
+            <!-- Send Authenticated View -->
+            <div id="send-content" class="hidden">
+              <!-- Recoverable Interrupted Uploads -->
+              <div class="recovery-box hidden" id="recovery-box">
+                <div class="recovery-head">
+                  <div>
+                    <strong>Interrupted Uploads Detected</strong>
+                    <p>Re-select the same file to resume right where it stopped without re-uploading verified chunks.</p>
+                  </div>
+                </div>
+                <div id="recovery-list" class="recovery-list"></div>
+              </div>
+
+              <!-- Dropzone -->
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop a file here or click to browse">
+                <input type="file" id="file-input" class="sr-only" />
+                <input type="file" id="resume-file-input" class="sr-only" />
+                <div class="dropzone-inner" id="dropzone-idle">
+                  <div class="drop-orb">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <h3>Drop your file here, or <span class="text-accent">browse</span></h3>
+                  <p>Supports any file format up to <strong>500 MB</strong> &middot; Automatically chunked &amp; SHA-256 hashed</p>
+                </div>
+
+                <div class="selected-file hidden" id="selected-file-view">
+                  <div class="file-badge-icon" id="selected-file-ext">BIN</div>
+                  <div class="selected-file-info">
+                    <strong id="selected-file-name">file.zip</strong>
+                    <span id="selected-file-meta">0 MB &middot; 0 chunks</span>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="btn-clear-file" type="button">Change</button>
+                </div>
+              </div>
+
+              <!-- Upload Options -->
+              <div class="options-grid">
+                <label class="field">
+                  <span>Code Expiration</span>
+                  <select id="opt-expiry">
+                    <option value="900">15 Minutes</option>
+                    <option value="3600">1 Hour</option>
+                    <option value="86400" selected>24 Hours</option>
+                    <option value="604800">7 Days</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Download Limit</span>
+                  <select id="opt-max-dl">
+                    <option value="" selected>Unlimited</option>
+                    <option value="1">1 Download (Burn After Read)</option>
+                    <option value="5">5 Downloads</option>
+                    <option value="10">10 Downloads</option>
+                    <option value="25">25 Downloads</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Chunk Size</span>
+                  <select id="opt-chunk-size">
+                    <option value="1048576">1 MB (Ultra Resilient)</option>
+                    <option value="4194304" selected>4 MB (Balanced)</option>
+                    <option value="8388608">8 MB (Fast Network)</option>
+                  </select>
+                </label>
+
+                <div class="field toggle-field">
+                  <span>Test Recovery</span>
+                  <label class="switch-row" title="Simulates a mid-transfer network interruption so you can observe automatic retry and chunk resumption">
+                    <input type="checkbox" id="opt-simulate-drop" />
+                    <span class="switch"></span>
+                    <span class="switch-label">Simulate Drop</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="send-action-row">
+                <button class="btn btn-primary btn-lg" id="btn-start-upload" type="button" disabled>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Upload &amp; Generate Code</span>
+                </button>
+              </div>
+
+              <!-- Live Upload Progress Card -->
+              <div class="transfer-card hidden" id="transfer-card">
+                <div class="transfer-top">
+                  <div>
+                    <span class="tiny-label" id="transfer-stage-label">INITIALIZING MULTIPART SESSION</span>
+                    <h3 id="transfer-filename">file.bin</h3>
+                  </div>
+                  <div class="transfer-pct mono" id="transfer-pct">0%</div>
+                </div>
+
+                <div class="progress-track">
+                  <div class="progress-fill" id="transfer-bar"></div>
+                </div>
+
+                <div class="transfer-stats">
+                  <div><span class="stat-k">TRANSFERRED</span><span class="stat-v mono" id="stat-bytes">0 / 0</span></div>
+                  <div><span class="stat-k">SPEED</span><span class="stat-v mono" id="stat-speed">&mdash;</span></div>
+                  <div><span class="stat-k">ETA</span><span class="stat-v mono" id="stat-eta">&mdash;</span></div>
+                  <div><span class="stat-k">CHUNKS</span><span class="stat-v mono" id="stat-chunks">0 / 0</span></div>
+                  <div><span class="stat-k">SKIPPED</span><span class="stat-v mono accent-green" id="stat-skipped">0</span></div>
+                </div>
+
+                <div class="chunk-legend">
+                  <span><i class="lg-dot pending"></i>Pending</span>
+                  <span><i class="lg-dot uploading"></i>Uploading</span>
+                  <span><i class="lg-dot done"></i>Verified</span>
+                  <span><i class="lg-dot skipped"></i>Resumed</span>
+                  <span><i class="lg-dot error"></i>Retrying</span>
+                </div>
+                <div class="chunk-grid" id="chunk-grid" aria-label="Chunk upload progress map"></div>
+
+                <div class="transfer-controls">
+                  <button class="btn btn-glass btn-sm" id="btn-pause-upload" type="button">Pause</button>
+                  <button class="btn btn-primary btn-sm hidden" id="btn-resume-upload" type="button">Resume</button>
+                  <button class="btn btn-danger-ghost btn-sm" id="btn-cancel-upload" type="button">Abort Upload</button>
+                </div>
+              </div>
+
+              <!-- Completed Share Ticket -->
+              <div class="share-ticket hidden" id="share-ticket">
+                <div class="ticket-badge">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Upload Verified &amp; Ready to Share</span>
+                </div>
+                <p class="ticket-file" id="ticket-file-name">archive.zip</p>
+                <div class="ticket-code-row">
+                  <div class="ticket-code mono" id="ticket-code">---- ----</div>
+                  <button class="btn btn-primary" id="btn-copy-code" type="button">Copy Code</button>
+                  <button class="btn btn-glass" id="btn-copy-link" type="button">Copy Link</button>
+                </div>
+                <div class="ticket-meta">
+                  <div><span class="stat-k">EXPIRES</span><span class="stat-v" id="ticket-expires">&mdash;</span></div>
+                  <div><span class="stat-k">LIMIT</span><span class="stat-v" id="ticket-limit">Unlimited</span></div>
+                  <div><span class="stat-k">SHA-256</span><span class="stat-v mono hash-trunc" id="ticket-hash">&mdash;</span></div>
+                </div>
+                <div class="ticket-actions">
+                  <button class="btn btn-glass btn-sm" id="btn-send-another" type="button">Send Another File</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-manage-uploaded" type="button">Manage Access &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: RECEIVE -->
+          <div class="tab-panel" id="panel-receive" role="tabpanel">
+            <div class="receive-box">
+              <div class="receive-head">
+                <h3>Enter your temporary sharing code</h3>
+                <p>No account required. Paste the code or full sharing link to verify file integrity and start a resumable download.</p>
+              </div>
+
+              <form id="receive-form" class="code-form" autocomplete="off">
+                <input
+                  type="text"
+                  id="receive-code-input"
+                  class="code-input mono"
+                  placeholder="XXXX-XXXX"
+                  maxlength="48"
+                  spellcheck="false"
+                  aria-label="Sharing code"
+                />
+                <button class="btn btn-primary btn-lg" id="btn-lookup-code" type="submit">
+                  <span>Find File</span>
+                </button>
+              </form>
+
+              <div class="receive-error hidden" id="receive-error" role="alert">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                  <strong id="receive-error-title">Code unavailable</strong>
+                  <p id="receive-error-msg">Check the code and try again.</p>
+                </div>
+              </div>
+
+              <div class="receive-result hidden" id="receive-result">
+                <div class="recv-file-head">
+                  <div class="file-badge-icon large" id="recv-ext">ZIP</div>
+                  <div class="recv-file-info">
+                    <h4 id="recv-filename">file.zip</h4>
+                    <p id="recv-sender">Shared by Sender</p>
+                  </div>
+                  <span class="status-chip chip-active">Verified</span>
+                </div>
+
+                <div class="recv-grid">
+                  <div><span class="stat-k">FILE SIZE</span><span class="stat-v mono" id="recv-size">&mdash;</span></div>
+                  <div><span class="stat-k">EXPIRES IN</span><span class="stat-v" id="recv-expiry">&mdash;</span></div>
+                  <div><span class="stat-k">DOWNLOADS LEFT</span><span class="stat-v mono" id="recv-remaining">Unlimited</span></div>
+                  <div><span class="stat-k">SHARING CODE</span><span class="stat-v mono" id="recv-code">&mdash;</span></div>
+                </div>
+
+                <div class="recv-hash">
+                  <span class="stat-k">SHA-256 INTEGRITY CHECKSUM</span>
+                  <div class="hash-row">
+                    <code class="mono" id="recv-sha">&mdash;</code>
+                    <button class="btn btn-ghost btn-sm" id="btn-copy-sha" type="button">Copy</button>
+                  </div>
+                </div>
+
+                <div class="recv-actions">
+                  <a class="btn btn-primary btn-lg" id="btn-download-file" href="#" download>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Download File</span>
+                  </a>
+                  <span class="recv-note">Supports HTTP <code>206 Range</code> resume on unstable connections.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: MY FILES -->
+          <div class="tab-panel" id="panel-files" role="tabpanel">
+            <div class="auth-gate" id="files-auth-gate">
+              <div class="auth-gate-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3>Manage your shared files</h3>
+              <p>Sign in to view active codes, extend expiration windows, regenerate sharing codes, or revoke access instantaneously.</p>
+              <div class="auth-gate-actions">
+                <button class="btn btn-primary" data-open-auth="login" type="button">Sign In</button>
+              </div>
+            </div>
+
+            <div id="files-content" class="hidden">
+              <div class="kpi-strip">
+                <div class="kpi-card"><span class="stat-k">TOTAL FILES</span><strong id="kpi-total">0</strong></div>
+                <div class="kpi-card"><span class="stat-k">ACTIVE CODES</span><strong class="accent-green" id="kpi-active">0</strong></div>
+                <div class="kpi-card"><span class="stat-k">TOTAL DOWNLOADS</span><strong id="kpi-downloads">0</strong></div>
+                <div class="kpi-card"><span class="stat-k">TOTAL STORED</span><strong id="kpi-bytes">0 B</strong></div>
+              </div>
+
+              <div class="toolbar">
+                <input type="search" id="files-search" class="search-input" placeholder="Search by filename or sharing code..." />
+                <div class="filter-chips" id="files-filters">
+                  <button class="chip-btn active" data-filter="all" type="button">All</button>
+                  <button class="chip-btn" data-filter="active" type="button">Active</button>
+                  <button class="chip-btn" data-filter="revoked" type="button">Revoked</button>
+                  <button class="chip-btn" data-filter="expired" type="button">Expired</button>
+                  <button class="chip-btn" data-filter="limit_reached" type="button">Limit Reached</button>
+                </div>
+              </div>
+
+              <div id="files-list" class="files-list"></div>
+              <div id="files-empty" class="empty-state hidden">
+                <p>No files match this view yet.</p>
+                <button class="btn btn-primary btn-sm" id="btn-empty-send" type="button">Upload Your First File</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: HISTORY -->
+          <div class="tab-panel" id="panel-history" role="tabpanel">
+            <div class="auth-gate" id="history-auth-gate">
+              <div class="auth-gate-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <h3>Transfer audit history</h3>
+              <p>Sign in to inspect your chronological log of uploads, resumes, downloads, revocations, and code regenerations.</p>
+              <div class="auth-gate-actions">
+                <button class="btn btn-primary" data-open-auth="login" type="button">Sign In</button>
+              </div>
+            </div>
+
+            <div id="history-content" class="hidden">
+              <div class="toolbar">
+                <select id="history-filter" class="select-sm">
+                  <option value="all">All Events</option>
+                  <option value="upload_completed">Completed Uploads</option>
+                  <option value="upload_resumed">Resumed Uploads</option>
+                  <option value="file_downloaded">Downloads</option>
+                  <option value="access_revoked">Access Revoked</option>
+                  <option value="access_restored">Access Restored</option>
+                  <option value="code_regenerated">Code Regenerated</option>
+                  <option value="expiry_extended">Expiry Extended</option>
+                  <option value="file_deleted">Deleted</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" id="btn-refresh-history" type="button">Refresh</button>
+              </div>
+              <div id="history-list" class="timeline"></div>
+              <div id="history-empty" class="empty-state hidden">
+                <p>No transfer events recorded yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="story-section" id="how-it-works">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <span class="eyebrow">S3-INSPIRED PROTOCOL</span>
+          <h2>Engineered to survive flaky Wi-Fi.</h2>
+          <p>Inspired by Amazon S3 Multipart Upload, every transfer breaks files into independently verified chunks so progress is never wasted.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card glass-panel reveal-up delay-1">
+            <span class="step-num mono">01</span>
+            <h3>Chunk &amp; Hash</h3>
+            <p>Your browser slices files up to 500 MB into 4 MB chunks (1–8 MB configurable) and computes a client-side SHA-256 digest using Web Crypto.</p>
+            <div class="step-tag mono">PUT /uploads/:id/chunks/:n</div>
+          </article>
+
+          <article class="step-card glass-panel reveal-up delay-2">
+            <span class="step-num mono">02</span>
+            <h3>Recover &amp; Assemble</h3>
+            <p>If your connection drops, verified parts stay safely on disk. On reconnect, only missing parts upload — completed chunks return <code>skipped: true</code> with zero rework.</p>
+            <div class="step-tag mono">POST /uploads/:id/complete</div>
+          </article>
+
+          <article class="step-card glass-panel reveal-up delay-3">
+            <span class="step-num mono">03</span>
+            <h3>Share &amp; Stream</h3>
+            <p>Receive a collision-free ephemeral code like <code>R8KM-4V9X</code>. Recipients stream files via HTTP <code>206 Range</code> downloads with instant sender revocation.</p>
+            <div class="step-tag mono">GET /share/:code/download</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Bento -->
+    <section class="arch-section" id="architecture">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <span class="eyebrow">RELIABILITY &amp; SECURITY</span>
+          <h2>Zero compromises under load.</h2>
+          <p>Every edge case — concurrent completions, duplicate retries, unauthorized requests, and partial writes — is handled deterministically.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card bento-wide glass-panel reveal-left">
+            <div class="bento-ico cyan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Atomic Writes &amp; End-to-End Integrity</h3>
+            <p>Chunks stream directly to unique <code>.tmp</code> files, verify byte count and SHA-256 on the fly, then atomically rename into place. Final assembly re-hashes every stored part, calls <code>fsync</code>, and commits inside a SQLite WAL transaction.</p>
+          </div>
+
+          <div class="bento-card glass-panel reveal-right">
+            <div class="bento-ico purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Hardened Auth &amp; Access</h3>
+            <p>Salted <code>scrypt</code> password hashing, SHA-256 hashed HttpOnly sessions, CSRF protection, sliding-window rate limits, and strict owner authorization on every mutation.</p>
+          </div>
+
+          <div class="bento-card glass-panel reveal-up delay-1">
+            <div class="bento-ico pink">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3>Idempotent Race Locking</h3>
+            <p>Simultaneous <code>complete</code> requests coalesce onto a single assembly lock so files are never duplicated and always yield one unique code.</p>
+          </div>
+
+          <div class="bento-card glass-panel reveal-up delay-2">
+            <div class="bento-ico green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Atomic Download Limits</h3>
+            <p>Concurrent downloads race safely inside <code>BEGIN IMMEDIATE</code> transactions while non-zero <code>Range</code> resumes avoid burning extra credits.</p>
+          </div>
+
+          <div class="bento-card glass-panel reveal-up delay-3">
+            <div class="bento-ico amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </div>
+            <h3>Automatic Sweeper</h3>
+            <p>Background cleanup removes expired sessions and orphaned multipart part directories so abandoned uploads never leak disk space.</p>
+          </div>
+        </div>
+
+        <!-- Animated Metrics Strip -->
+        <div class="metrics-strip glass-panel reveal-up">
+          <div class="metric">
+            <span class="metric-val mono" data-count="500" data-suffix=" MB">500 MB</span>
+            <span class="metric-lbl">Maximum File Size</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val mono" data-count="256" data-prefix="SHA-">SHA-256</span>
+            <span class="metric-lbl">Per-Chunk &amp; File Hash</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val mono" data-count="206" data-prefix="HTTP ">HTTP 206</span>
+            <span class="metric-lbl">Resumable Downloads</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val mono" data-count="32" data-suffix="^8">32^8</span>
+            <span class="metric-lbl">Unique Code Space</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>RelayDrop</strong>
+        <span>&middot;</span>
+        <span>Designed &amp; Engineered by <strong class="footer-name">Om Rane</strong></span>
+      </div>
+      <div class="footer-links">
+        <a href="#workspace">Workspace</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#architecture">Architecture</a>
+        <button class="link-btn" id="footer-replay-intro" type="button">Replay Intro</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card glass-panel">
+      <button class="modal-close" id="auth-modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-auth-tab="login" type="button">Sign In</button>
+        <button class="modal-tab" data-auth-tab="register" type="button">Create Account</button>
+      </div>
+      <h3 id="auth-modal-title">Welcome back</h3>
+      <p class="modal-sub" id="auth-modal-sub">Sign in to upload files and manage sharing codes.</p>
+      <form id="auth-form" class="modal-form" novalidate>
+        <label class="field hidden" id="auth-name-field">
+          <span>Full Name</span>
+          <input type="text" id="auth-name" placeholder="Om Rane" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Email Address</span>
+          <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="auth-password" placeholder="At least 8 characters" autocomplete="current-password" required />
+        </label>
+        <div class="form-error hidden" id="auth-error"></div>
+        <button class="btn btn-primary btn-block btn-lg" id="auth-submit-btn" type="submit">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card glass-panel modal-sm">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p class="modal-sub" id="confirm-msg">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-glass" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/js/bg.js" defer></script>
+  <script src="/js/intro.js" defer></script>
+  <script src="/js/scroll.js" defer></script>
+  <script src="/js/uploader.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
