@@ -162,6 +162,62 @@ body.intro-active { overflow: hidden; }
   background: radial-gradient(ellipse 88% 82% at 50% 50%, transparent 40%, rgba(5, 3, 4, 0.78) 100%);
 }
 
+/* Rotating Architectural Orbital Astrolabe */
+.bg-astrolabe {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: min(860px, 95vw);
+  height: min(860px, 95vw);
+  transform: translate(-50%, -50%);
+  opacity: 0.9;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Soft Warm Ambient Candlelight Following Cursor */
+.cursor-lamp {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 193, 149, 0.068) 0%, rgba(199, 139, 151, 0.025) 38%, transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+
+/* Minimal Right-Side Section Compass */
+.side-compass {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+.side-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(241, 228, 206, 0.2);
+  transition: all 0.35s var(--ease-out);
+}
+.side-dot:hover { background: rgba(241, 228, 206, 0.55); transform: scale(1.25); }
+.side-dot.active {
+  height: 22px;
+  background: var(--champagne);
+}
+@media (max-width: 900px) {
+  .side-compass { display: none; }
+}
+
 .bg-grid {
   position: absolute;
   inset: 0;

@@ -17,15 +17,34 @@
     <div class="aurora aurora-2" id="aurora-2"></div>
     <div class="aurora aurora-3" id="aurora-3"></div>
     <div class="aurora aurora-4" id="aurora-4"></div>
+    <svg class="bg-astrolabe" id="bg-astrolabe" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <circle cx="300" cy="300" r="260" stroke="rgba(241,228,206,0.06)" stroke-width="0.7" />
+      <circle cx="300" cy="300" r="210" stroke="rgba(220,193,149,0.08)" stroke-width="0.7" stroke-dasharray="3 9" />
+      <circle cx="300" cy="300" r="145" stroke="rgba(199,139,151,0.065)" stroke-width="0.6" />
+      <line x1="300" y1="20" x2="300" y2="580" stroke="rgba(241,228,206,0.04)" stroke-width="0.6" />
+      <line x1="20" y1="300" x2="580" y2="300" stroke="rgba(241,228,206,0.04)" stroke-width="0.6" />
+      <circle cx="300" cy="40" r="2.6" fill="rgba(220,193,149,0.35)" />
+      <circle cx="510" cy="300" r="2" fill="rgba(199,139,151,0.35)" />
+      <circle cx="300" cy="560" r="2.2" fill="rgba(241,228,206,0.28)" />
+    </svg>
+    <div class="cursor-lamp" id="cursor-lamp"></div>
     <div class="bg-vignette"></div>
     <div class="bg-grid"></div>
     <div class="bg-noise"></div>
     <canvas id="bg-canvas"></canvas>
   </div>
 
-  <!-- Scroll Progress Hairline & Floating Chapter Indicator -->
+  <!-- Scroll Progress Hairline & Minimal Side Chapter Compass -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <div class="scroll-percent mono" id="scroll-percent" aria-hidden="true">00%</div>
+  <nav class="side-compass" aria-label="Section progress">
+    <a class="side-dot active" href="#hero" data-target="hero" title="Intro"></a>
+    <a class="side-dot" href="#journey" data-target="journey" title="Journey"></a>
+    <a class="side-dot" href="#workspace" data-target="workspace" title="Workspace"></a>
+    <a class="side-dot" href="#use-cases" data-target="use-cases" title="Use Cases"></a>
+    <a class="side-dot" href="#architecture" data-target="architecture" title="Architecture"></a>
+    <a class="side-dot" href="#creator" data-target="creator" title="Om Rane"></a>
+  </nav>
 
   <!-- Opening Kinetic Font Intro: Om Rane -->
   <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Welcome animation for Om Rane">
