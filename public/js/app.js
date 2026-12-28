@@ -179,6 +179,8 @@
   const replay = () => window.RelayIntro && window.RelayIntro.replay();
   $('btn-replay-intro').addEventListener('click', replay);
   $('footer-replay-intro').addEventListener('click', replay);
+  const creatorReplayBtn = $('creator-replay-btn');
+  if (creatorReplayBtn) creatorReplayBtn.addEventListener('click', replay);
 
   // ---------------- Connectivity Monitor ----------------
   function syncNetworkBanner() {
