@@ -67,7 +67,7 @@
   let embers = [];
   const pointer = { x: -9999, y: -9999, active: false };
 
-  const PALETTE = ['245, 208, 138', '245, 158, 108', '227, 145, 168', '250, 232, 190'];
+  const PALETTE = ['220, 193, 149', '212, 140, 116', '199, 139, 151', '241, 228, 206'];
 
   function resize() {
     width = window.innerWidth;
@@ -84,7 +84,7 @@
       vy: (Math.random() - 0.5) * 0.26,
       r: Math.random() * 1.9 + 0.6,
       hue: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-      alpha: Math.random() * 0.45 + 0.2,
+      alpha: Math.random() * 0.24 + 0.09,
     }));
 
     const eCount = Math.min(24, Math.max(10, Math.floor(width / 70)));
@@ -94,8 +94,8 @@
       vy: -(Math.random() * 0.35 + 0.14),
       drift: Math.random() * Math.PI * 2,
       r: Math.random() * 3.8 + 1.8,
-      alpha: Math.random() * 0.18 + 0.06,
-      hue: Math.random() > 0.4 ? '245, 208, 138' : '227, 145, 168',
+      alpha: Math.random() * 0.075 + 0.025,
+      hue: Math.random() > 0.4 ? '220, 193, 149' : '199, 139, 151',
     }));
   }
 
@@ -156,26 +156,26 @@
       for (let j = i + 1; j < particles.length; j += 1) {
         const q = particles[j];
         const dist = Math.hypot(p.x - q.x, p.y - q.y);
-        if (dist < 135) {
-          const lineAlpha = (1 - dist / 135) * 0.13;
+        if (dist < 130) {
+          const lineAlpha = (1 - dist / 130) * 0.07;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(245, 208, 138, ${lineAlpha.toFixed(3)})`;
-          ctx.lineWidth = 0.7;
+          ctx.strokeStyle = `rgba(220, 193, 149, ${lineAlpha.toFixed(3)})`;
+          ctx.lineWidth = 0.6;
           ctx.stroke();
         }
       }
 
       if (pointer.active) {
         const dist = Math.hypot(p.x - pointer.x, p.y - pointer.y);
-        if (dist < 165) {
-          const lineAlpha = (1 - dist / 165) * 0.28;
+        if (dist < 155) {
+          const lineAlpha = (1 - dist / 155) * 0.14;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = `rgba(250, 232, 190, ${lineAlpha.toFixed(3)})`;
-          ctx.lineWidth = 0.9;
+          ctx.strokeStyle = `rgba(241, 228, 206, ${lineAlpha.toFixed(3)})`;
+          ctx.lineWidth = 0.7;
           ctx.stroke();
         }
       }
