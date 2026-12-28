@@ -437,6 +437,38 @@ body.intro-active { overflow: hidden; }
   box-shadow: 0 0 12px var(--gold);
 }
 
+.intro-sound-btn {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 2.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(245, 208, 138, 0.08);
+  border: 1px solid rgba(245, 208, 138, 0.3);
+  color: var(--champagne);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.intro-sound-btn:hover {
+  background: rgba(245, 208, 138, 0.16);
+  border-color: rgba(245, 208, 138, 0.55);
+}
+.intro-sound-btn.needs-gesture {
+  animation: soundPulse 1.5s ease-in-out infinite;
+  background: rgba(245, 208, 138, 0.18);
+  border-color: var(--gold);
+}
+@keyframes soundPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 208, 138, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(245, 208, 138, 0); }
+}
+
 .intro-skip {
   position: absolute;
   bottom: 2.2rem;

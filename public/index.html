@@ -45,6 +45,11 @@
         RELAYDROP &nbsp;&middot;&nbsp; RESUMABLE MULTIPART SHARING
       </p>
     </div>
+    <button class="intro-sound-btn" id="intro-sound-btn" type="button" aria-label="Toggle intro sound">
+      <svg class="snd-on-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <svg class="snd-off-ico hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      <span id="intro-sound-label">Sound On</span>
+    </button>
     <button class="intro-skip" id="intro-skip" type="button">
       Skip <kbd>Esc</kbd>
     </button>
@@ -838,6 +843,7 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="/js/audio.js" defer></script>
   <script src="/js/bg.js" defer></script>
   <script src="/js/intro.js" defer></script>
   <script src="/js/scroll.js" defer></script>
