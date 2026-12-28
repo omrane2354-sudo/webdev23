@@ -6,6 +6,7 @@
   let audioCtx = null;
   let masterGain = null;
   let activeNodes = [];
+  let reverbBuffer = null;
   let soundEnabled = true;
 
   try {
@@ -21,32 +22,54 @@
     if (!audioCtx) {
       audioCtx = new Ctx();
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.65;
-      masterGain.connect(audioCtx.destination);
+      masterGain.gain.value = 0.55;
+
+      // Soft limiter/compressor so chords feel silky and never peak harshly
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 24;
+      comp.ratio.value = 3.5;
+      comp.attack.value = 0.02;
+      comp.release.value = 0.25;
+
+      masterGain.connect(comp);
+      comp.connect(audioCtx.destination);
     }
     return audioCtx;
   }
 
-  function createNoiseBuffer(ctx, durationSec) {
-    const sampleRate = ctx.sampleRate;
-    const length = Math.floor(sampleRate * durationSec);
-    const buffer = ctx.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
-    // Pink-ish warm filtered noise
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    for (let i = 0; i < length; i += 1) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + white * 0.029;
-      b1 = 0.985 * b1 + white * 0.032;
-      b2 = 0.95 * b2 + white * 0.048;
-      data[i] = (b0 + b1 + b2 + white * 0.06) * 1.4;
+  /**
+   * Generates a lush, soft synthetic studio-hall impulse response
+   * for genuine ConvolverNode warmth (like Windows 11's rounded tail).
+   */
+  function getReverbBuffer(ctx) {
+    if (reverbBuffer && reverbBuffer.sampleRate === ctx.sampleRate) {
+      return reverbBuffer;
     }
-    return buffer;
+    const duration = 2.4;
+    const length = Math.floor(ctx.sampleRate * duration);
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch += 1) {
+      const data = impulse.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < length; i += 1) {
+        const decay = Math.pow(1 - i / length, 2.8);
+        // Very smooth damped tail (gentle, zero metallic hiss)
+        const white = (Math.random() * 2 - 1) * decay;
+        lp = lp * 0.82 + white * 0.18;
+        data[i] = lp * 2.2;
+      }
+    }
+    reverbBuffer = impulse;
+    return impulse;
   }
 
-  function stopAll(fadeMs = 180) {
+  function track(node) {
+    activeNodes.push(node);
+    return node;
+  }
+
+  function stopAll(fadeMs = 220) {
     if (!audioCtx || !masterGain) return;
     const now = audioCtx.currentTime;
     try {
@@ -65,23 +88,78 @@
           if (n.stop) n.stop();
           if (n.disconnect) n.disconnect();
         } catch {
-          // already stopped
+          // already ended
         }
       });
-    }, fadeMs + 40);
-  }
-
-  function track(node) {
-    activeNodes.push(node);
-    return node;
+    }, fadeMs + 50);
   }
 
   /**
-   * Plays a synthesized luxury cinematic sonic logo synced to the OM RANE intro:
-   *  - 0.00s: velvety rising sub + warm air whoosh
-   *  - 0.18s–0.70s: delicate gold-chime sparkles synced to each letter rising
-   *  - 0.78s: resonant warm impact boom + major-9th champagne chord swell
-   * Returns true if AudioContext is running and playing, false if blocked/muted.
+   * Soft felt-piano / glassy Rhodes-style single voice helper.
+   */
+  function playSoftTone(ctx, dest, reverbDest, {
+    freq,
+    start,
+    attack = 0.04,
+    decay = 2.0,
+    gain = 0.12,
+    pan = 0,
+    type = 'sine',
+    warmth = 0.18,
+    cutoff = 1500,
+    detune = 0,
+  }) {
+    const osc = track(ctx.createOscillator());
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (detune) osc.detune.value = detune;
+
+    // Gentle second harmonic for soft electric-piano body
+    const overtone = track(ctx.createOscillator());
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(freq * 2, start);
+    const overGain = ctx.createGain();
+    overGain.gain.setValueAtTime(warmth, start);
+    overGain.gain.exponentialRampToValueAtTime(0.001, start + Math.min(decay * 0.55, 1.1));
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoff, start);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(380, cutoff * 0.42), start + decay);
+    filter.Q.value = 0.6;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(gain, start + attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+
+    osc.connect(filter);
+    overtone.connect(overGain);
+    overGain.connect(filter);
+    filter.connect(env);
+
+    let out = env;
+    if (ctx.createStereoPanner) {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = pan;
+      env.connect(panner);
+      out = panner;
+    }
+
+    out.connect(dest);
+    if (reverbDest) out.connect(reverbDest);
+
+    osc.start(start);
+    overtone.start(start);
+    osc.stop(start + decay + 0.08);
+    overtone.stop(start + decay + 0.08);
+  }
+
+  /**
+   * Soft, warm, glassy studio startup chime:
+   *  - 0.14s: gentle low felt pickup note ("tu-")
+   *  - 0.48s: rounded warm sub + lush glassy Abmaj9 chord bloom ("-dummmm")
+   *  - 0.78s: single airy high bell whisper as the underline beam expands
    */
   async function playIntroSound() {
     if (!soundEnabled) return false;
@@ -91,144 +169,95 @@
     stopAll(80);
 
     try {
-      if (ctx.state === 'suspended') {
-        await ctx.resume();
-      }
+      if (ctx.state === 'suspended') await ctx.resume();
     } catch {
       // autoplay blocked
     }
-
-    if (ctx.state !== 'running') {
-      return false;
-    }
+    if (ctx.state !== 'running') return false;
 
     const now = ctx.currentTime + 0.02;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(0.0001, now);
-    masterGain.gain.linearRampToValueAtTime(0.68, now + 0.08);
+    masterGain.gain.linearRampToValueAtTime(0.55, now + 0.06);
 
-    // 1. Subtle stereo reverb-like delay bus for spaciousness
-    const delay = ctx.createDelay(0.5);
-    delay.delayTime.value = 0.24;
-    const feedback = ctx.createGain();
-    feedback.gain.value = 0.28;
-    const wetFilter = ctx.createBiquadFilter();
-    wetFilter.type = 'lowpass';
-    wetFilter.frequency.value = 2600;
+    // Convolver reverb hall bus
+    const reverb = ctx.createConvolver();
+    reverb.buffer = getReverbBuffer(ctx);
     const wetGain = ctx.createGain();
-    wetGain.gain.value = 0.34;
-    delay.connect(wetFilter);
-    wetFilter.connect(feedback);
-    feedback.connect(delay);
-    wetFilter.connect(wetGain);
+    wetGain.gain.value = 0.48;
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 0.85;
+    reverb.connect(wetGain);
     wetGain.connect(masterGain);
+    dryGain.connect(masterGain);
 
-    // 2. Warm filtered whoosh riser (0.0s -> 0.85s)
-    const noise = track(ctx.createBufferSource());
-    noise.buffer = createNoiseBuffer(ctx, 1.4);
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = 'bandpass';
-    noiseFilter.Q.value = 1.6;
-    noiseFilter.frequency.setValueAtTime(180, now);
-    noiseFilter.frequency.exponentialRampToValueAtTime(1900, now + 0.78);
-    noiseFilter.frequency.exponentialRampToValueAtTime(420, now + 1.35);
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.0001, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.24, now + 0.68);
-    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.32);
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(masterGain);
-    noiseGain.connect(delay);
-    noise.start(now);
-    noise.stop(now + 1.38);
-
-    // 3. Delicate crystalline letter chimes (synced to "O M  R A N E" staggered rise)
-    const chimeNotes = [
-      { freq: 587.33, t: 0.18, pan: -0.55 }, // D5
-      { freq: 739.99, t: 0.27, pan: -0.25 }, // F#5
-      { freq: 880.0, t: 0.36, pan: 0.05 },   // A5
-      { freq: 1108.73, t: 0.45, pan: 0.28 }, // C#6
-      { freq: 1174.66, t: 0.54, pan: 0.48 }, // D6
-      { freq: 1318.51, t: 0.63, pan: 0.62 }, // E6
-    ];
-
-    chimeNotes.forEach(({ freq, t, pan }) => {
-      const osc = track(ctx.createOscillator());
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + t);
-
-      const harmonic = track(ctx.createOscillator());
-      harmonic.type = 'triangle';
-      harmonic.frequency.setValueAtTime(freq * 2, now + t);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, now + t);
-      gain.gain.linearRampToValueAtTime(0.085, now + t + 0.018);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.72);
-
-      const hGain = ctx.createGain();
-      hGain.gain.value = 0.22;
-
-      osc.connect(gain);
-      harmonic.connect(hGain);
-      hGain.connect(gain);
-
-      if (ctx.createStereoPanner) {
-        const panner = ctx.createStereoPanner();
-        panner.pan.value = pan;
-        gain.connect(panner);
-        panner.connect(masterGain);
-        panner.connect(delay);
-      } else {
-        gain.connect(masterGain);
-        gain.connect(delay);
-      }
-
-      osc.start(now + t);
-      harmonic.start(now + t);
-      osc.stop(now + t + 0.78);
-      harmonic.stop(now + t + 0.78);
+    // Beat 1 (0.14s): Soft felt pickup ("tu-") — warm fifth interval
+    playSoftTone(ctx, dryGain, reverb, {
+      freq: 207.65, // Ab3
+      start: now + 0.14,
+      attack: 0.035,
+      decay: 0.55,
+      gain: 0.14,
+      pan: -0.15,
+      warmth: 0.16,
+      cutoff: 950,
+    });
+    playSoftTone(ctx, dryGain, reverb, {
+      freq: 311.13, // Eb4
+      start: now + 0.16,
+      attack: 0.04,
+      decay: 0.62,
+      gain: 0.085,
+      pan: 0.15,
+      warmth: 0.14,
+      cutoff: 1100,
     });
 
-    // 4. Beam impact velvet bass drop (0.76s)
-    const sub = track(ctx.createOscillator());
-    sub.type = 'sine';
-    sub.frequency.setValueAtTime(124, now + 0.74);
-    sub.frequency.exponentialRampToValueAtTime(46, now + 1.15);
-    const subGain = ctx.createGain();
-    subGain.gain.setValueAtTime(0.0001, now + 0.73);
-    subGain.gain.linearRampToValueAtTime(0.46, now + 0.78);
-    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.35);
-    sub.connect(subGain);
-    subGain.connect(masterGain);
-    sub.start(now + 0.72);
-    sub.stop(now + 2.42);
+    // Beat 2 (0.48s): Soft resonant deep warmth + airy Abmaj9 chord bloom
+    // Sub warmth (pure soft sine, zero click)
+    playSoftTone(ctx, dryGain, null, {
+      freq: 103.83, // Ab2
+      start: now + 0.46,
+      attack: 0.055,
+      decay: 1.9,
+      gain: 0.24,
+      pan: 0,
+      warmth: 0.08,
+      cutoff: 360,
+    });
 
-    // 5. Lush warm Dmaj9 pad chord bloom (0.76s -> 2.65s)
-    const padNotes = [146.83, 220.0, 277.18, 329.63, 369.99]; // D3, A3, C#4, E4, F#4
-    const padFilter = ctx.createBiquadFilter();
-    padFilter.type = 'lowpass';
-    padFilter.frequency.setValueAtTime(420, now + 0.75);
-    padFilter.frequency.exponentialRampToValueAtTime(1650, now + 1.15);
-    padFilter.frequency.exponentialRampToValueAtTime(520, now + 2.6);
+    // Warm velvety chord voices (slightly staggered 20ms apart like gentle piano hands)
+    const chord = [
+      { freq: 155.56, t: 0.48, gain: 0.13, pan: -0.25, cutoff: 820, detune: -2 },  // Eb3
+      { freq: 233.08, t: 0.50, gain: 0.105, pan: -0.1, cutoff: 1050, detune: 1.5 }, // Bb3
+      { freq: 261.63, t: 0.52, gain: 0.105, pan: 0.1, cutoff: 1200, detune: -1 },  // C4
+      { freq: 392.00, t: 0.54, gain: 0.085, pan: 0.28, cutoff: 1450, detune: 2 },   // G4
+    ];
 
-    const padMaster = ctx.createGain();
-    padMaster.gain.setValueAtTime(0.0001, now + 0.74);
-    padMaster.gain.linearRampToValueAtTime(0.18, now + 1.05);
-    padMaster.gain.exponentialRampToValueAtTime(0.0001, now + 2.7);
-    padFilter.connect(padMaster);
-    padMaster.connect(masterGain);
-    padMaster.connect(delay);
+    chord.forEach((v) => {
+      playSoftTone(ctx, dryGain, reverb, {
+        freq: v.freq,
+        start: now + v.t,
+        attack: 0.05,
+        decay: 2.35,
+        gain: v.gain,
+        pan: v.pan,
+        warmth: 0.16,
+        cutoff: v.cutoff,
+        detune: v.detune,
+      });
+    });
 
-    padNotes.forEach((freq, idx) => {
-      const osc = track(ctx.createOscillator());
-      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, now + 0.74);
-      osc.detune.value = (idx - 2) * 3.5; // gentle analog warmth
-      osc.connect(padFilter);
-      osc.start(now + 0.74);
-      osc.stop(now + 2.75);
+    // Single crystalline soft bell whisper synced to the glowing beam (0.78s)
+    playSoftTone(ctx, dryGain, reverb, {
+      freq: 622.25, // Eb5
+      start: now + 0.78,
+      attack: 0.045,
+      decay: 1.85,
+      gain: 0.055,
+      pan: 0.18,
+      warmth: 0.06,
+      cutoff: 1650,
     });
 
     return true;
@@ -245,7 +274,7 @@
     } catch {
       // ignore
     }
-    if (!soundEnabled) stopAll(120);
+    if (!soundEnabled) stopAll(140);
     window.dispatchEvent(new CustomEvent('relaydrop:sound-change', { detail: { enabled: soundEnabled } }));
     return soundEnabled;
   }
